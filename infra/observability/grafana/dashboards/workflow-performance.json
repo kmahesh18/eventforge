@@ -1,0 +1,30 @@
+{
+  "uid": "ef-workflow-performance",
+  "title": "EventForge — Workflow & DAG Execution",
+  "tags": ["eventforge", "workflows"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Workflow Runs by Status",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(eventforge_workflow_runs_total[5m])) by (status)", "legendFormat": "{{status}}"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Workflow Node Executions by Type & Status",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(eventforge_workflow_nodes_total[5m])) by (node_type, status)", "legendFormat": "{{node_type}} ({{status}})"}
+      ]
+    }
+  ]
+}

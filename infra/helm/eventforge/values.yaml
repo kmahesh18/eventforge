@@ -1,0 +1,85 @@
+nameOverride: ""
+fullnameOverride: ""
+
+images:
+  backend:
+    repository: eventforge-backend
+    tag: local
+    pullPolicy: IfNotPresent
+  rustWorker:
+    repository: eventforge-rust-worker
+    tag: local
+    pullPolicy: IfNotPresent
+  web:
+    repository: eventforge-web
+    tag: local
+    pullPolicy: IfNotPresent
+
+replicas:
+  api: 1
+  publisher: 1
+  goWorker: 1
+  rustWorker: 1
+  web: 1
+
+worker:
+  concurrency: 4
+  prefetch: 4
+  rayonThreads: 4
+
+storage:
+  provider: local # local | s3
+  pvcSize: 1Gi
+  s3Endpoint: ""
+  s3Bucket: "eventforge-artifacts"
+  s3Region: "us-east-1"
+
+queue:
+  provider: rabbitmq # rabbitmq | sqs
+
+database:
+  bundled: true
+  host: eventforge-postgres
+  port: 5432
+  name: eventforge
+  user: eventforge
+  # Override via --set or external Secret in non-local environments
+  password: "eventforge-local-dev-only"
+
+rabbitmq:
+  bundled: true
+  host: eventforge-rabbitmq
+  port: 5672
+  mgmtPort: 15672
+  user: eventforge
+  password: "eventforge-local-dev-only"
+
+cache:
+  valkeyAddr: ""
+
+observability:
+  otelEndpoint: ""
+  prometheusScrape: true
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 75
+
+resources:
+  api:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+  publisher:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 300m, memory: 256Mi }
+  goWorker:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 750m, memory: 512Mi }
+  rustWorker:
+    requests: { cpu: 100m, memory: 96Mi }
+    limits: { cpu: 750m, memory: 512Mi }
+  web:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits: { cpu: 200m, memory: 128Mi }

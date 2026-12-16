@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "eventforge.fullname" . }}-go-worker
+  labels:
+    {{- include "eventforge.labels" . | nindent 4 }}
+    app.kubernetes.io/component: go-worker
+spec:
+  replicas: {{ .Values.replicas.goWorker }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: go-worker
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: go-worker
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ include "eventforge.fullname" . }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: go-worker
+          image: "{{ .Values.images.backend.repository }}:{{ .Values.images.backend.tag }}"
+          imagePullPolicy: {{ .Values.images.backend.pullPolicy }}
+          command: ["/app/worker"]
+          envFrom:
+            - configMapRef:
+                name: {{ include "eventforge.fullname" . }}-config
+            - secretRef:
+                name: {{ include "eventforge.fullname" . }}-secrets
+          volumeMounts:
+            - name: artifacts
+              mountPath: /data/artifacts
+          resources:
+            {{- toYaml .Values.resources.goWorker | nindent 12 }}
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: {{ include "eventforge.fullname" . }}-artifacts
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "eventforge.fullname" . }}-rust-worker
+  labels:
+    {{- include "eventforge.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rust-worker
+spec:
+  replicas: {{ .Values.replicas.rustWorker }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: rust-worker
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: rust-worker
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ include "eventforge.fullname" . }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: rust-worker
+          image: "{{ .Values.images.rustWorker.repository }}:{{ .Values.images.rustWorker.tag }}"
+          imagePullPolicy: {{ .Values.images.rustWorker.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "eventforge.fullname" . }}-config
+            - secretRef:
+                name: {{ include "eventforge.fullname" . }}-secrets
+          volumeMounts:
+            - name: artifacts
+              mountPath: /data/artifacts
+          resources:
+            {{- toYaml .Values.resources.rustWorker | nindent 12 }}
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: {{ include "eventforge.fullname" . }}-artifacts

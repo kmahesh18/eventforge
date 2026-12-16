@@ -1,0 +1,201 @@
+openapi: 3.1.0
+info:
+  title: EventForge API
+  version: 0.1.0
+  description: Local-first distributed background job processing platform (Phase 1).
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        '200':
+          description: Process is alive
+  /readyz:
+    get:
+      summary: Readiness probe (PostgreSQL + RabbitMQ)
+      responses:
+        '200':
+          description: Dependencies reachable
+        '503':
+          description: One or more dependencies unavailable
+  /api/v1/job-types:
+    get:
+      summary: List registered job handler specifications
+      responses:
+        '200':
+          description: Supported job types and parameter schemas
+  /api/v1/artifacts:
+    post:
+      summary: Upload a local file artifact
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required: [file]
+      responses:
+        '201':
+          description: Artifact persisted
+        '400':
+          description: Invalid multipart upload
+        '413':
+          description: File exceeds MAX_UPLOAD_BYTES
+  /api/v1/artifacts/{id}:
+    get:
+      summary: Get artifact metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Artifact metadata }
+        '404': { description: Not found }
+  /api/v1/artifacts/{id}/download:
+    get:
+      summary: Stream artifact bytes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: inline
+          in: query
+          schema: { type: string, enum: ['1'] }
+      responses:
+        '200': { description: Binary file stream }
+        '404': { description: Artifact not found }
+  /api/v1/jobs:
+    post:
+      summary: Submit an asynchronous background job
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, payload]
+              properties:
+                type: { type: string, enum: [image.resize, image.convert, file.checksum] }
+                input_artifact_id: { type: string, format: uuid }
+                payload: { type: object }
+                priority: { type: integer }
+                idempotency_key: { type: string }
+      responses:
+        '202': { description: Job accepted and persisted atomically to outbox }
+        '200': { description: Idempotent replay of existing job (Idempotency-Replayed header set) }
+        '409': { description: Idempotency key reused with a different payload }
+        '422': { description: Validation error }
+    get:
+      summary: List jobs with pagination, filtering, and sorting
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, queued, running, succeeded, failed, cancelled] }
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [created_at, updated_at, started_at, completed_at, status, type] }
+        - name: order
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        '200': { description: Paginated job list }
+  /api/v1/jobs/{id}:
+    get:
+      summary: Fetch job details and artifact metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Job object }
+        '404': { description: Job not found }
+  /api/v1/jobs/{id}/events:
+    get:
+      summary: Fetch ordered persisted execution events for a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Ordered list of job events }
+  /api/v1/jobs/{id}/cancel:
+    post:
+      summary: Cancel a pending, queued, or running job (race-safe)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Job cancelled }
+        '409': { description: Job already in terminal state }
+  /api/v1/jobs/{id}/retry:
+    post:
+      summary: Retry a failed or cancelled job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '202': { description: Job re-queued for retry }
+        '409': { description: Job not in failed or cancelled state }
+  /api/v1/demo:
+    post:
+      summary: Submit a real demo image.resize job using a built-in editorial sample PNG
+      responses:
+        '202': { description: Demo job accepted }
+  /api/v1/workers:
+    get:
+      summary: List registered workers and live heartbeat metrics
+      responses:
+        '200': { description: Worker list }
+  /api/v1/queues:
+    get:
+      summary: Inspect RabbitMQ queue depth and consumer counts
+      responses:
+        '200': { description: Queue metrics }
+  /api/v1/statistics:
+    get:
+      summary: Aggregate job counts, worker counts, and average timings
+      responses:
+        '200': { description: System statistics }
+  /api/v1/events/stream:
+    get:
+      summary: Server-Sent Events stream with Last-Event-ID replay
+      parameters:
+        - name: job_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: last_event_id
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: text/event-stream live updates

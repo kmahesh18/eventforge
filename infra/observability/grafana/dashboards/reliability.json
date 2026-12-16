@@ -1,0 +1,43 @@
+{
+  "uid": "ef-reliability",
+  "title": "EventForge — Reliability & Recovery",
+  "tags": ["eventforge", "reliability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Retries & Dead Letters",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(eventforge_job_retries_total[5m]))", "legendFormat": "retries/s"},
+        {"expr": "sum(rate(eventforge_job_dead_letters_total[5m]))", "legendFormat": "dead_letters/s"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Outbox Pending Events & Expired Leases",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "eventforge_outbox_pending_events", "legendFormat": "outbox pending"},
+        {"expr": "sum(rate(eventforge_worker_expired_leases_total[5m]))", "legendFormat": "expired leases/s"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Webhook Delivery Failures & Scheduler Runs",
+      "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(eventforge_webhook_deliveries_total[5m])) by (status)", "legendFormat": "webhook {{status}}"},
+        {"expr": "sum(rate(eventforge_schedule_runs_total[5m])) by (status)", "legendFormat": "schedule {{status}}"}
+      ]
+    }
+  ]
+}

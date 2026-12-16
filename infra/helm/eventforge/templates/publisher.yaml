@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "eventforge.fullname" . }}-publisher
+  labels:
+    {{- include "eventforge.labels" . | nindent 4 }}
+    app.kubernetes.io/component: publisher
+spec:
+  replicas: {{ .Values.replicas.publisher }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: publisher
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: publisher
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ include "eventforge.fullname" . }}
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: publisher
+          image: "{{ .Values.images.backend.repository }}:{{ .Values.images.backend.tag }}"
+          imagePullPolicy: {{ .Values.images.backend.pullPolicy }}
+          command: ["/app/publisher"]
+          envFrom:
+            - configMapRef:
+                name: {{ include "eventforge.fullname" . }}-config
+            - secretRef:
+                name: {{ include "eventforge.fullname" . }}-secrets
+          volumeMounts:
+            - name: artifacts
+              mountPath: /data/artifacts
+          resources:
+            {{- toYaml .Values.resources.publisher | nindent 12 }}
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: {{ include "eventforge.fullname" . }}-artifacts

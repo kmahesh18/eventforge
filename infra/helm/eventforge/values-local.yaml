@@ -1,0 +1,22 @@
+# Local k3d laptop-friendly values (16 GB RAM budget)
+replicas:
+  api: 1
+  publisher: 1
+  goWorker: 1
+  rustWorker: 1
+  web: 1
+
+worker:
+  concurrency: 2
+  prefetch: 2
+  rayonThreads: 2
+
+storage:
+  provider: local
+  pvcSize: 512Mi
+
+database:
+  bundled: true
+
+rabbitmq:
+  bundled: true

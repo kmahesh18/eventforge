@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eventforge.local/contracts/worker-registration/v1.schema.json",
+  "title": "EventForge WorkerRegistration v1",
+  "type": "object",
+  "required": ["id", "hostname", "runtime", "version", "concurrency", "supported_types"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "hostname": { "type": "string", "minLength": 1 },
+    "runtime": { "type": "string", "enum": ["go", "rust"] },
+    "version": { "type": "string", "minLength": 1 },
+    "concurrency": { "type": "integer", "minimum": 1, "maximum": 256 },
+    "supported_types": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

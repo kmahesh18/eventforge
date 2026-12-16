@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --ef-bg: #F7F5EF;
+  --ef-surface: #EFECE3;
+  --ef-surface-elevated: #FAF9F5;
+  --ef-border: #DDD8CC;
+  --ef-border-strong: #C6C0B1;
+  --ef-ink: #191915;
+  --ef-ink-secondary: #3E3D37;
+  --ef-muted: #706D64;
+  --ef-accent: #EA572C;
+  --ef-accent-hover: #D4471E;
+  --ef-accent-soft: rgba(234, 87, 44, 0.11);
+  --ef-sage: #455B42;
+  --ef-sage-soft: rgba(69, 91, 66, 0.12);
+  --ef-amber: #B97A18;
+  --ef-amber-soft: rgba(185, 122, 24, 0.12);
+  --ef-danger: #B83A2D;
+  --ef-danger-soft: rgba(184, 58, 45, 0.12);
+  --ef-shadow-sm: 0 1px 2px rgba(25, 25, 21, 0.05);
+  --ef-shadow-md: 0 10px 30px -10px rgba(25, 25, 21, 0.08);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ef-bg: #151513;
+  --ef-surface: #20201D;
+  --ef-surface-elevated: #272723;
+  --ef-border: #32312C;
+  --ef-border-strong: #47463F;
+  --ef-ink: #F7F5EF;
+  --ef-ink-secondary: #D4D1C7;
+  --ef-muted: #9C988D;
+  --ef-accent: #F06A42;
+  --ef-accent-hover: #FA7B55;
+  --ef-accent-soft: rgba(240, 106, 66, 0.15);
+  --ef-sage: #7AA075;
+  --ef-sage-soft: rgba(122, 160, 117, 0.16);
+  --ef-amber: #E0A84B;
+  --ef-amber-soft: rgba(224, 168, 75, 0.16);
+  --ef-danger: #E36B5D;
+  --ef-danger-soft: rgba(227, 107, 93, 0.16);
+  --ef-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --ef-shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--ef-bg);
+    color: var(--ef-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--ef-bg);
+    color: var(--ef-ink);
+  }
+
+  ::selection {
+    background-color: var(--ef-accent-soft);
+    color: var(--ef-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ef-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.text-display-xl {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 7vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+.text-display-lg {
+  font-family: var(--font-serif);
+  font-size: clamp(2.15rem, 4.2vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.text-display-md {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.ef-hairline {
+  border-color: var(--ef-border);
+}
+
+.ef-surface {
+  background-color: var(--ef-surface);
+}
+
+.ef-surface-elevated {
+  background-color: var(--ef-surface-elevated);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

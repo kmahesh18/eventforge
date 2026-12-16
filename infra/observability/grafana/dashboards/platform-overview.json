@@ -1,0 +1,59 @@
+{
+  "uid": "ef-platform-overview",
+  "title": "EventForge — Platform Overview",
+  "tags": ["eventforge", "overview"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Job Submissions vs Completions (jobs/sec)",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(eventforge_jobs_submitted_total[1m]))", "legendFormat": "submitted/s"},
+        {"expr": "sum(rate(eventforge_jobs_completed_total{status=\"succeeded\"}[1m]))", "legendFormat": "succeeded/s"},
+        {"expr": "sum(rate(eventforge_jobs_completed_total{status=~\"failed|dead_lettered\"}[1m]))", "legendFormat": "failed/s"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Live Workers Online",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(eventforge_workers_online)"}]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Queue Backlog",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "eventforge_queue_backlog"}]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP Request Latency (p50 / p95)",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum(rate(eventforge_http_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.95, sum(rate(eventforge_http_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95"}
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "End-to-End Job Execution Duration (p95 by job_type)",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum(rate(eventforge_job_execution_duration_seconds_bucket[5m])) by (le, job_type))", "legendFormat": "{{job_type}} p95"}
+      ]
+    }
+  ]
+}

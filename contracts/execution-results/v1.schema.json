@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eventforge.local/contracts/execution-results/v1.schema.json",
+  "title": "EventForge ExecutionResult v1",
+  "type": "object",
+  "required": ["processing_ms"],
+  "properties": {
+    "processing_ms": { "type": "integer", "minimum": 0 },
+    "executed_runtime": { "type": "string", "enum": ["go", "rust"] },
+    "output_sha256": { "type": "string" },
+    "output_bytes": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": true
+}

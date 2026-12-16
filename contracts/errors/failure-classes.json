@@ -1,0 +1,10 @@
+{
+  "failure_classes": {
+    "transient": { "retryable": true, "description": "Temporary I/O, network, or storage fault" },
+    "timeout": { "retryable": true, "description": "Execution exceeded configured timeout_seconds" },
+    "worker_loss": { "retryable": true, "description": "Worker crashed or stopped renewing its lease" },
+    "permanent": { "retryable": false, "description": "Non-retryable processing failure (e.g. corrupt image)" },
+    "validation": { "retryable": false, "description": "Invalid parameters or unsupported media format" },
+    "cancelled": { "retryable": false, "description": "Explicitly cancelled by user request" }
+  }
+}

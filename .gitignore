@@ -1,0 +1,58 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Local runtime data & generated artifacts
+.data/
+data/
+storage/
+*.log
+
+# Binaries & build outputs
+bin/
+.bin/
+backend/bin/
+dist/
+coverage.out
+coverage.html
+
+# Node / Frontend
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+apps/web/playwright-report/
+apps/web/test-results/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Phase 5 OpenTofu state & local isolated kubeconfig
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+infra/k8s/.kubeconfig
+
+# Rust build artifacts
+*target/
+*workers/rust/target/
+
+# Dependencies and builds
+*node_modules/
+*dist/
+*.bin/
+*cli/bin/
+
+# Local configuration
+.env
+.env.local
+.data/
+*.tfstate
+*.tfstate.*
+.terraform/
+infra/k8s/.kubeconfig

@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "job_id": "550e8400-e29b-41d4-a716-446655440000",
+  "job_type": "image.resize",
+  "priority": 2,
+  "requested_runtime": "rust",
+  "attempt_generation": 1,
+  "outbox_id": 42,
+  "enqueued_at": "2026-12-14T06:30:00Z",
+  "unknown_optional_field": "ignored-safely"
+}

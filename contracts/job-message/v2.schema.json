@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eventforge.local/contracts/job-message/v2.schema.json",
+  "title": "EventForge JobMessage v2",
+  "description": "Language-neutral RabbitMQ wire contract shared by Go and Rust runtimes.",
+  "type": "object",
+  "required": ["schema_version", "job_id", "job_type", "priority", "enqueued_at"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1, "maximum": 2 },
+    "job_id": { "type": "string", "format": "uuid" },
+    "job_type": { "type": "string", "minLength": 1 },
+    "priority": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "requested_runtime": { "type": "string", "enum": ["auto", "go", "rust"], "default": "auto" },
+    "attempt_generation": { "type": "integer", "minimum": 0 },
+    "outbox_id": { "type": "integer", "minimum": 0 },
+    "enqueued_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": true
+}

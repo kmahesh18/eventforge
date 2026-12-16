@@ -1,0 +1,61 @@
+groups:
+  - name: eventforge_reliability
+    rules:
+      - alert: EventForgeNoAvailableWorkers
+        expr: sum(eventforge_workers_online) == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No EventForge workers are online"
+          description: "Zero Go or Rust workers have reported a heartbeat in the last minute."
+
+      - alert: EventForgeHighQueueBacklog
+        expr: eventforge_queue_backlog > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "EventForge queue backlog exceeds 500 jobs"
+          description: "Queued/pending job backlog is {{ $value }} jobs."
+
+      - alert: EventForgeHighFailureRate
+        expr: |
+          (
+            sum(rate(eventforge_jobs_completed_total{status=~"failed|dead_lettered"}[5m]))
+            /
+            clamp_min(sum(rate(eventforge_jobs_completed_total[5m])), 0.001)
+          ) > 0.15
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "EventForge job failure rate above 15%"
+          description: "More than 15% of jobs completed in the last 5 minutes failed or dead-lettered."
+
+      - alert: EventForgeHighExecutionLatency
+        expr: histogram_quantile(0.95, sum(rate(eventforge_job_execution_duration_seconds_bucket[5m])) by (le)) > 30
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "EventForge p95 job execution duration exceeds 30s"
+          description: "p95 job execution latency is {{ $value }}s."
+
+      - alert: EventForgeDBPoolSaturation
+        expr: (eventforge_db_pool_acquired_connections / clamp_min(eventforge_db_pool_max_connections, 1)) > 0.85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL connection pool utilization above 85%"
+          description: "Acquired DB connections are over 85% of pool capacity."
+
+      - alert: EventForgeExcessiveRetries
+        expr: sum(rate(eventforge_job_retries_total[5m])) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated job retry rate"
+          description: "More than 1 retry/sec over the last 5 minutes."

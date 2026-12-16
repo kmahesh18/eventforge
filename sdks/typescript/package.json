@@ -1,0 +1,16 @@
+{
+  "name": "@eventforge/sdk",
+  "version": "0.4.0",
+  "description": "Official TypeScript SDK for EventForge distributed background jobs and workflows",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/client.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.2"
+  }
+}

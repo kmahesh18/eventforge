@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "eventforge.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "eventforge.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      serviceAccountName: {{ include "eventforge.fullname" . }}
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: "{{ .Values.images.backend.repository }}:{{ .Values.images.backend.tag }}"
+          imagePullPolicy: {{ .Values.images.backend.pullPolicy }}
+          command: ["/app/migrate", "up"]
+          envFrom:
+            - configMapRef:
+                name: {{ include "eventforge.fullname" . }}-config
+            - secretRef:
+                name: {{ include "eventforge.fullname" . }}-secrets
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 250m, memory: 128Mi }

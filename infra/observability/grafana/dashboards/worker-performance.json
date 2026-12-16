@@ -1,0 +1,50 @@
+{
+  "uid": "ef-worker-performance",
+  "title": "EventForge — Worker Performance (Go vs Rust)",
+  "tags": ["eventforge", "workers", "polyglot"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Completed Jobs/sec by Runtime",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(eventforge_jobs_completed_total[1m])) by (runtime)", "legendFormat": "{{runtime}}"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Execution Latency p95 by Runtime (seconds)",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum(rate(eventforge_job_execution_duration_seconds_bucket[5m])) by (le, runtime))", "legendFormat": "{{runtime}} p95"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Active Concurrent Jobs by Runtime",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(eventforge_worker_active_jobs) by (runtime)", "legendFormat": "{{runtime}} active"}
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Worker Resident Memory (RSS bytes)",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "process_resident_memory_bytes{job=~\"eventforge-.*worker\"}", "legendFormat": "{{job}}"}
+      ]
+    }
+  ]
+}

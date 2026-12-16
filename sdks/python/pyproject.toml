@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eventforge"
+version = "0.4.0"
+description = "Official Python SDK for the EventForge distributed background job and workflow platform"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Mahesh Kumar Kolli"}]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["eventforge*"]

@@ -1,0 +1,44 @@
+{
+  "uid": "ef-infrastructure",
+  "title": "EventForge — Infrastructure (PostgreSQL, Valkey, Kafka)",
+  "tags": ["eventforge", "infrastructure"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "PostgreSQL Pool Utilization",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "eventforge_db_pool_acquired_connections", "legendFormat": "acquired ({{service}})"},
+        {"expr": "eventforge_db_pool_max_connections", "legendFormat": "max ({{service}})"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Valkey Cache Hits vs Misses",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "rate(eventforge_cache_hits_total[1m])", "legendFormat": "hits/s"},
+        {"expr": "rate(eventforge_cache_misses_total[1m])", "legendFormat": "misses/s"},
+        {"expr": "rate(eventforge_cache_invalidations_total[1m])", "legendFormat": "invalidations/s"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Kafka Outbox Pending & Consumer Lag",
+      "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "eventforge_kafka_outbox_pending", "legendFormat": "kafka outbox pending"},
+        {"expr": "eventforge_kafka_consumer_lag", "legendFormat": "lag ({{consumer_group}})"}
+      ]
+    }
+  ]
+}

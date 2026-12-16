@@ -1,0 +1,36 @@
+# Multi-stage Dockerfile for the EventForge Phase 3 Rust Worker
+FROM rust:1-slim-bookworm AS builder
+
+WORKDIR /src
+
+# Build with bounded parallelism suitable for a 16 GB laptop
+ENV CARGO_BUILD_JOBS=4
+
+COPY Cargo.toml Cargo.lock ./
+# Pre-cache dependencies using a dummy target
+RUN mkdir -p src benches && \
+    echo "fn main() {}" > src/main.rs && \
+    echo "" > src/lib.rs && \
+    echo "fn main() {}" > benches/handlers_bench.rs && \
+    cargo build --release --bin eventforge-rust-worker || true
+
+COPY src ./src
+COPY benches ./benches
+RUN touch src/lib.rs src/main.rs && \
+    cargo build --release --bin eventforge-rust-worker
+
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /data/artifacts && \
+    chown -R nobody:nogroup /data/artifacts
+
+WORKDIR /app
+COPY --from=builder /src/target/release/eventforge-rust-worker /app/eventforge-rust-worker
+
+USER nobody:nogroup
+ENV STORAGE_DIR=/data/artifacts
+ENV RUST_LOG=info
+
+ENTRYPOINT ["/app/eventforge-rust-worker"]
